@@ -52,9 +52,9 @@ float dusman_bekleme = 2.0f;
 float dusman_sayac = 0;
 // Olum efektı ıcın veriler
 typedef struct {
-    Vector2 konum;  // efekt ekranın neresinde çıkacak
-    float sure;     // efekt kaç saniyedir ekranda
-    bool aktif;      // efekt şu an kullanımda mı
+    Vector2 konum;
+    float sure;
+    bool aktif;
 
 } olum;
 olum olumdizi[MAX_EFEKT];
@@ -76,6 +76,9 @@ typedef struct { // MERMİNİN VERİLERİ
 } Mermi;
 
 Mermi mermiler[MAX_MERMI];
+void KulehasarAl(int *can , int miktar){
+    *can -= miktar;
+}
 
 void Guncelle(void) {
     if (durum == 0) {
@@ -176,13 +179,13 @@ void Guncelle(void) {
                 dusmanlar[j].hiz.x * GetFrameTime(); // dusmanların konumunu hıza gore guncelleme
             if (dusmanlar[j].konum.x <= 210) {
                 if (dusmanlar[j].tip == 0) {
-                    kule_cani = kule_cani - 2;
+                    KulehasarAl(&kule_cani,2);
                 }
                 if (dusmanlar[j].tip == 1) {
-                    kule_cani--;
+                     KulehasarAl(&kule_cani,1);
                 }
                 if (dusmanlar[j].tip == 2) {
-                    kule_cani -= 4;
+                     KulehasarAl(&kule_cani,4);
                 }
                 dusmanlar[j].aktifmi = 0;
             }

@@ -181,14 +181,36 @@ Mermi mermiler[MAX_MERMI];   // 50 mermilik dizi
 
 ---
 
-## 6. Guncelle() — Oyunun Beyni (Satır 80–269)
+### 5.1 İşaretçi (Pointer) Fonksiyonu — KulehasarAl (Satır 79–81) — ÖDEVDE ZORUNLU
+```c
+void KulehasarAl(int *can, int miktar) {
+    *can -= miktar;
+}
+```
+**Satır 79:** Fonksiyon tanımı. Geriye bir şey döndürmez (`void`). İki parametre alır:
+- `int *can` → bir int'in **adresi** (işaretçi). `*` "bu bir adres" demek.
+- `int miktar` → canın ne kadar azalacağı.
+
+**Satır 80:** `*can -= miktar;` → `*can` = "o adresteki değer". Adresteki değerden `miktar` kadar çıkar.
+
+**Satır 81:** Fonksiyon biter.
+
+**Nasıl çağrılır?** `KulehasarAl(&kule_cani, 2);` → `&` = "adresini ver". Fonksiyona kule_cani'nin kendisi değil, adresi gider.
+
+> **Sunumda böyle anlat:** "Normalde fonksiyona değişken verince kopyası gider, içeride değiştirsen
+> asıl değişken değişmez. Biz `&` ile kule_cani'nin adresini verdik, fonksiyon da `*` ile o adrese gidip
+> asıl canı azalttı. İşaretçiyi bu yüzden kullandık."
+
+---
+
+## 6. Guncelle() — Oyunun Beyni (Satır 83–272)
 
 Bu fonksiyon **her karede** (saniyede 60 kez) çalışır. Hiçbir şey çizmez, sadece hesaplar.
 
-**Satır 80:** `void Guncelle(void) {`
+**Satır 83:** `void Guncelle(void) {`
 → Fonksiyon tanımı. `void` = geriye bir şey döndürmez. Parantez içindeki `void` = parametre almaz.
 
-### 6.1 Giriş ekranı (Satır 81–86)
+### 6.1 Giriş ekranı (Satır 84–89)
 ```c
 if (durum == 0) {                 // giriş ekranındaysak
     if (IsKeyPressed(KEY_SPACE)) {  // SPACE tuşuna basıldıysa
@@ -200,18 +222,18 @@ if (durum == 0) {                 // giriş ekranındaysak
 `==` karşılaştırma (eşit mi?), `=` atama (değer ver). Karıştırma!
 `return` sayesinde giriş ekranındayken düşman doğmaz, mermi uçmaz; oyun "donmuş" bekler.
 
-### 6.2 Oyun bitti ve yeniden başlatma (Satır 87–106)
-**Satır 87:** `if (kule_cani <= 0) {` → Kulenin canı 0 veya altına indiyse oyun bitti.
+### 6.2 Oyun bitti ve yeniden başlatma (Satır 90–109)
+**Satır 90:** `if (kule_cani <= 0) {` → Kulenin canı 0 veya altına indiyse oyun bitti.
 
-**Satır 88:** `if (IsKeyPressed(KEY_R)) {` → R tuşuna basıldıysa yeniden başlat:
+**Satır 91:** `if (IsKeyPressed(KEY_R)) {` → R tuşuna basıldıysa yeniden başlat:
 
-- **Satır 89:** `mermi_hasar = 1;` → Hasar başa döner.
-- **Satır 90:** `atis_bekleme = 0.5f;` → Atış bekleme 0.5 saniye olur.
-- **Satır 92:** `kule_cani = 10;` → Can 10'a döner.
-- **Satır 93:** `coin = 0;` → Coin sıfırlanır.
-- **Satır 94–96:** Öldürme sayaçları sıfırlanır.
-- **Satır 97–99:** `for` döngüsüyle 20 düşmanın hepsi pasif yapılır (ekrandan silinir).
-- **Satır 100–102:** Aynı şekilde 50 merminin hepsi pasif yapılır.
+- **Satır 92:** `mermi_hasar = 1;` → Hasar başa döner.
+- **Satır 93:** `atis_bekleme = 0.5f;` → Atış bekleme 0.5 saniye olur.
+- **Satır 95:** `kule_cani = 10;` → Can 10'a döner.
+- **Satır 96:** `coin = 0;` → Coin sıfırlanır.
+- **Satır 97–99:** Öldürme sayaçları sıfırlanır.
+- **Satır 100–102:** `for` döngüsüyle 20 düşmanın hepsi pasif yapılır (ekrandan silinir).
+- **Satır 103–105:** Aynı şekilde 50 merminin hepsi pasif yapılır.
 
 **`for` döngüsü nasıl okunur?**
 ```c
@@ -220,9 +242,9 @@ for (int i = 0; i < MAX_DUSMAN; i++)
 "i'yi 0'dan başlat; i, 20'den küçük olduğu sürece tekrarla; her turda i'yi 1 artır."
 Yani i = 0, 1, 2, ... 19 için içerideki kod çalışır. Dizinin her elemanını gezmek için kullanılır.
 
-**Satır 105:** `return;` → Oyun bittiyse aşağıdaki oyun kodu çalışmasın.
+**Satır 108:** `return;` → Oyun bittiyse aşağıdaki oyun kodu çalışmasın.
 
-### 6.3 Sayaçları azaltma (Satır 107–108)
+### 6.3 Sayaçları azaltma (Satır 110–111)
 ```c
 atis_sayac -= GetFrameTime();
 dusman_sayac -= GetFrameTime();
@@ -230,8 +252,8 @@ dusman_sayac -= GetFrameTime();
 `GetFrameTime()` = son kareden bu yana geçen süre (60 FPS'de ≈ 0.016 saniye).
 `a -= b` demek `a = a - b` demek. Her karede sayaçlardan geçen süre düşülür.
 
-### 6.4 Ateş etme (Satır 110–129)
-**Satır 110–113:** Ateş etmek için **hepsi** doğru olmalı (`&&` = VE):
+### 6.4 Ateş etme (Satır 113–132)
+**Satır 113–116:** Ateş etmek için **hepsi** doğru olmalı (`&&` = VE):
 - `IsMouseButtonPressed(MOUSE_BUTTON_LEFT)` → Sol tık yapıldı,
 - `atis_sayac <= 0` → Bekleme süresi doldu,
 - `!CheckCollisionPointRec(GetMousePosition(), buton_hiz)` → Fare hız butonunun üstünde **değil** (`!` = DEĞİL),
@@ -239,26 +261,26 @@ dusman_sayac -= GetFrameTime();
 
 Yani butona tıklayınca yanlışlıkla ateş etmiyoruz.
 
-**Satır 114:** `for (int i = 0; i < MAX_MERMI; i++) {` → 50 mermiyi tek tek gez.
+**Satır 117:** `for (int i = 0; i < MAX_MERMI; i++) {` → 50 mermiyi tek tek gez.
 
-**Satır 115:** `if (!mermiler[i].mermi_aktifmi) {` → Bu mermi boşta mı? (aktif değil mi?)
+**Satır 118:** `if (!mermiler[i].mermi_aktifmi) {` → Bu mermi boşta mı? (aktif değil mi?)
 
-**Satır 116:** `mermiler[i].mermi_aktifmi = 1;` → Mermiyi aktif yap. `.` ile struct'ın içindeki alana erişiyoruz.
+**Satır 119:** `mermiler[i].mermi_aktifmi = 1;` → Mermiyi aktif yap. `.` ile struct'ın içindeki alana erişiyoruz.
 
-**Satır 117:** `mermiler[i].konum = (Vector2){136, 296};` → Mermiyi namlunun ucuna koy (x=136, y=296).
+**Satır 120:** `mermiler[i].konum = (Vector2){136, 296};` → Mermiyi namlunun ucuna koy (x=136, y=296).
 
-**Satır 118:** `Vector2 fare = GetMousePosition();` → Farenin ekrandaki konumunu al.
+**Satır 121:** `Vector2 fare = GetMousePosition();` → Farenin ekrandaki konumunu al.
 
-**Satır 119–120:** Farenin namluya göre yatay ve dikey uzaklığı:
+**Satır 122–123:** Farenin namluya göre yatay ve dikey uzaklığı:
 ```c
 float yatay_fark = fare.x - 136;
 float dikey_fark = fare.y - 296;
 ```
 
-**Satır 121:** `float aci = atan2f(dikey_fark, yatay_fark);`
+**Satır 124:** `float aci = atan2f(dikey_fark, yatay_fark);`
 → Bu iki farktan **açıyı** hesapla. `atan2f` matematik fonksiyonu; sonucu **radyan** cinsinden verir.
 
-**Satır 122–123:** Açıyı hıza çevir:
+**Satır 125–126:** Açıyı hıza çevir:
 ```c
 mermiler[i].hiz.x = cosf(aci) * 800;
 mermiler[i].hiz.y = sinf(aci) * 800;
@@ -268,16 +290,16 @@ cos → yatay bileşen, sin → dikey bileşen. 800 ile çarpınca mermi saniyed
 > **Sunumda böyle anlat:** "Fare ile namlu arasında bir dik üçgen düşünün. atan2 ile açıyı bulduk,
 > cos ve sin ile o açıyı x ve y hızına böldük. Böylece mermi tam farenin olduğu yöne gidiyor."
 
-**Satır 124:** `atis_sayac = atis_bekleme;` → Bekleme süresini yeniden başlat.
+**Satır 127:** `atis_sayac = atis_bekleme;` → Bekleme süresini yeniden başlat.
 
-**Satır 126:** `break;` → Döngüden çık. Bir tıkta **sadece 1** mermi atılsın diye.
+**Satır 129:** `break;` → Döngüden çık. Bir tıkta **sadece 1** mermi atılsın diye.
 
-### 6.5 Mermileri hareket ettirme (Satır 130–140)
-**Satır 130:** 50 mermiyi gez.
+### 6.5 Mermileri hareket ettirme (Satır 133–143)
+**Satır 133:** 50 mermiyi gez.
 
-**Satır 131:** Sadece aktif olanlarla ilgilen.
+**Satır 134:** Sadece aktif olanlarla ilgilen.
 
-**Satır 132–133:**
+**Satır 135–136:**
 ```c
 mermiler[j].konum.x += mermiler[j].hiz.x * GetFrameTime();
 mermiler[j].konum.y += mermiler[j].hiz.y * GetFrameTime();
@@ -285,157 +307,159 @@ mermiler[j].konum.y += mermiler[j].hiz.y * GetFrameTime();
 **Yeni konum = eski konum + hız × süre** (fizikteki yol = hız × zaman).
 `GetFrameTime()` ile çarpmamızın sebebi: bilgisayar hızlı da olsa yavaş da olsa mermi aynı hızda gitsin.
 
-**Satır 134–138:** Mermi ekranın dışına çıktıysa (x 1280'den büyük veya 0'dan küçük, ya da y 720'den büyük veya 0'dan küçük)
+**Satır 137–141:** Mermi ekranın dışına çıktıysa (x 1280'den büyük veya 0'dan küçük, ya da y 720'den büyük veya 0'dan küçük)
 pasif yap. `||` = VEYA (biri doğruysa yeter).
 
-### 6.6 Düşman doğurma (Satır 141–172)
-**Satır 141:** `if (dusman_sayac <= 0)` → Düşman zamanı geldiyse.
+### 6.6 Düşman doğurma (Satır 144–175)
+**Satır 144:** `if (dusman_sayac <= 0)` → Düşman zamanı geldiyse.
 
-**Satır 143:** 20 düşmanı gez.
+**Satır 146:** 20 düşmanı gez.
 
-**Satır 145:** Boşta olan bir düşman yeri bul.
+**Satır 148:** Boşta olan bir düşman yeri bul.
 
-**Satır 146:** Aktif yap.
+**Satır 149:** Aktif yap.
 
-**Satır 147:** `dusmanlar[i].konum = (Vector2){EKRAN_GENISLIK, 488};`
+**Satır 150:** `dusmanlar[i].konum = (Vector2){EKRAN_GENISLIK, 488};`
 → Ekranın en sağına (x=1280), yere (y=488) koy.
 
-**Satır 148:** `dusmanlar[i].hiz = (Vector2){-60, 0};`
+**Satır 151:** `dusmanlar[i].hiz = (Vector2){-60, 0};`
 → x hızı **-60** = saniyede 60 piksel **sola** gider. y hızı 0 = yukarı aşağı gitmez.
 
-**Satır 149–150:** `dusmanlar[i].tip = GetRandomValue(0, 2);`
+**Satır 152–153:** `dusmanlar[i].tip = GetRandomValue(0, 2);`
 → 0, 1 veya 2 arasında rastgele sayı seç. Bu düşmanın tipi olur.
 
-**Satır 151–153:** Tip 2 (dev) ise y=424 yap. Dev daha uzun olduğu için biraz yukarıdan çizilir, ayakları yere bassın.
+**Satır 154–156:** Tip 2 (dev) ise y=424 yap. Dev daha uzun olduğu için biraz yukarıdan çizilir, ayakları yere bassın.
 
-**Satır 154–165:** Tipe göre can ver:
+**Satır 157–168:** Tipe göre can ver:
 - Zombi (tip 0) → 2 can
 - İskelet (tip 1) → 1 can
 - Dev (tip 2) → 4 can
 
-**Satır 167:** `dusman_sayac = dusman_bekleme;` → Sayacı yeniden kur (2 saniye sonra yeni düşman).
+**Satır 170:** `dusman_sayac = dusman_bekleme;` → Sayacı yeniden kur (2 saniye sonra yeni düşman).
 
-**Satır 169:** `break;` → Sadece 1 düşman doğsun.
+**Satır 172:** `break;` → Sadece 1 düşman doğsun.
 
-### 6.7 Düşmanları yürütme ve kuleye vurma (Satır 173–190)
-**Satır 173–174:** Aktif düşmanları gez.
+### 6.7 Düşmanları yürütme ve kuleye vurma (Satır 176–193)
+**Satır 176–177:** Aktif düşmanları gez.
 
-**Satır 175–176:** `konum.x += hiz.x * GetFrameTime();` → Düşmanı sola doğru ilerlet (hız negatif olduğu için x azalır).
+**Satır 178–179:** `konum.x += hiz.x * GetFrameTime();` → Düşmanı sola doğru ilerlet (hız negatif olduğu için x azalır).
 
-**Satır 177:** `if (dusmanlar[j].konum.x <= 210)` → Düşman kuleye ulaştı mı? (x=210 kulenin önü)
+**Satır 180:** `if (dusmanlar[j].konum.x <= 210)` → Düşman kuleye ulaştı mı? (x=210 kulenin önü)
 
-**Satır 178–186:** Ulaştıysa kuleye hasar ver:
-- Zombi → `kule_cani = kule_cani - 2;` (−2 can)
-- İskelet → `kule_cani--;` (−1 can; `--` = 1 azalt)
-- Dev → `kule_cani -= 4;` (−4 can)
+**Satır 181–189:** Ulaştıysa kuleye hasar ver:
+- Zombi → `KulehasarAl(&kule_cani, 2);` (−2 can)
+- İskelet → `KulehasarAl(&kule_cani, 1);` (−1 can)
+- Dev → `KulehasarAl(&kule_cani, 4);` (−4 can)
 
-**Satır 187:** Düşmanı pasif yap (kuleye çarpıp yok oldu).
+`&kule_cani` = kule_cani'nin **adresi**. Fonksiyon bu adrese gidip asıl canı azaltıyor (bkz. Bölüm 5.1).
 
-### 6.8 Mermi–düşman çarpışması (Satır 192–236) — EN ÖNEMLİ KISIM
-**Satır 192–193:** **İç içe iki döngü.** Her mermiyi her düşmanla tek tek karşılaştırıyoruz (50 × 20 = 1000 kontrol her karede).
+**Satır 190:** Düşmanı pasif yap (kuleye çarpıp yok oldu).
 
-**Satır 194:** İkisi de aktifse kontrol et.
+### 6.8 Mermi–düşman çarpışması (Satır 195–239) — EN ÖNEMLİ KISIM
+**Satır 195–196:** **İç içe iki döngü.** Her mermiyi her düşmanla tek tek karşılaştırıyoruz (50 × 20 = 1000 kontrol her karede).
 
-**Satır 196:** `Rectangle kutu = {konum.x, konum.y, 96, 128};`
+**Satır 197:** İkisi de aktifse kontrol et.
+
+**Satır 199:** `Rectangle kutu = {konum.x, konum.y, 96, 128};`
 → Düşmanın etrafına görünmez bir kutu çiz (96 genişlik, 128 yükseklik). Buna **hitbox** denir.
 
-**Satır 198–201:** Dev büyük olduğu için kutusunu 160×192 yap.
+**Satır 201–204:** Dev büyük olduğu için kutusunu 160×192 yap.
 
-**Satır 202–203:** `CheckCollisionPointRec(mermiler[j].konum, kutu)`
+**Satır 205–206:** `CheckCollisionPointRec(mermiler[j].konum, kutu)`
 → Raylib fonksiyonu: "Bu nokta (mermi) bu kutunun içinde mi?" Evet ise çarpışma var.
 
-**Satır 204:** Mermi isabet etti, mermiyi sil (pasif yap).
+**Satır 207:** Mermi isabet etti, mermiyi sil (pasif yap).
 
-**Satır 205:** `dusmanlar[k].can -= mermi_hasar;` → Düşmanın canını mermi hasarı kadar azalt.
+**Satır 208:** `dusmanlar[k].can -= mermi_hasar;` → Düşmanın canını mermi hasarı kadar azalt.
 
-**Satır 206:** `if (dusmanlar[k].can <= 0)` → Düşman öldü mü?
+**Satır 209:** `if (dusmanlar[k].can <= 0)` → Düşman öldü mü?
 
-**Satır 208–222:** Öldüyse tipine göre sayaç artır ve coin ver:
+**Satır 211–225:** Öldüyse tipine göre sayaç artır ve coin ver:
 - Zombi → `sayac_zombi++` (1 artır), `coin += 5`
 - İskelet → `sayac_iskelet++`, `coin += 3`
 - Dev → `sayac_dev++`, `coin += 10`
 
-**Satır 223:** Düşmanı pasif yap (öldü).
+**Satır 226:** Düşmanı pasif yap (öldü).
 
-**Satır 224–231:** Ölüm efekti başlat: efekt dizisinde boş yer bul, aktif yap,
+**Satır 227–234:** Ölüm efekti başlat: efekt dizisinde boş yer bul, aktif yap,
 süresini 0'dan başlat, konumunu ölen düşmanın konumu yap. `break` ile 1 efekt aç.
 
-### 6.9 Butonlar — Geliştirmeler (Satır 238–253)
-**Hız butonu (Satır 238–243):**
+### 6.9 Butonlar — Geliştirmeler (Satır 241–256)
+**Hız butonu (Satır 241–246):**
 Sol tık + fare hız butonunun üstünde + en az 20 coin + bekleme 0.1'den büyükse:
 → 20 coin öde, `atis_bekleme -= 0.15f` (daha hızlı ateş).
 
-**Can butonu (Satır 244–248):**
+**Can butonu (Satır 247–251):**
 Sol tık + fare can butonunda + en az 20 coin + can 20 veya altındaysa:
 → `kule_cani += 2` (+2 can), 20 coin öde.
 
-**Hasar butonu (Satır 249–253):**
+**Hasar butonu (Satır 252–256):**
 Sol tık + fare hasar butonunda + en az 30 coin + hasar 4'ten küçükse:
 → `mermi_hasar += 1`, 30 coin öde. (En fazla 4 hasar.)
 
-### 6.10 Ölüm efektinin süresi (Satır 254–261)
+### 6.10 Ölüm efektinin süresi (Satır 257–264)
 Aktif efektlerin süresini artır (`sure += GetFrameTime()`). 0.3 saniyeyi geçince efekti kapat.
 
-### 6.11 Zorluk artışı (Satır 262–268)
-**Satır 262:** Geçen süreyi zorluk sayacına ekle.
+### 6.11 Zorluk artışı (Satır 265–271)
+**Satır 265:** Geçen süreyi zorluk sayacına ekle.
 
-**Satır 263:** 10 saniye dolduysa:
+**Satır 266:** 10 saniye dolduysa:
 
-**Satır 264:** Sayacı sıfırla.
+**Satır 267:** Sayacı sıfırla.
 
-**Satır 265–267:** Düşman doğma aralığı 0.6'dan büyükse 0.05 azalt.
+**Satır 268–270:** Düşman doğma aralığı 0.6'dan büyükse 0.05 azalt.
 → **Her 10 saniyede düşmanlar biraz daha sık gelir.** En hızlı 0.6 saniyede bir.
 
-**Satır 269:** `}` → Guncelle fonksiyonu bitti.
+**Satır 272:** `}` → Guncelle fonksiyonu bitti.
 
 ---
 
-## 7. ciz() — Ekrana Çizme (Satır 271–361)
+## 7. ciz() — Ekrana Çizme (Satır 274–364)
 
 Raylib'de çizimler **her zaman** `BeginDrawing()` ile `EndDrawing()` arasında yapılır.
 **Sıra önemli:** önce çizilen altta, sonra çizilen üstte kalır (önce arka plan, sonra karakterler, en son yazılar).
 
-### 7.1 Giriş ekranı (Satır 272–278)
-- **Satır 273:** Çizime başla.
-- **Satır 274:** `DrawRectangle(0, 0, 1280, 720, Fade(BLACK, 0.7f));` → Tüm ekranı %70 siyah boya. `Fade` = saydamlık.
-- **Satır 275:** `DrawText("BASLAMAK ICIN SPACE BAS", 350, 300, 50, WHITE);` → (350,300) noktasına 50 boyutunda beyaz yazı.
-- **Satır 276:** Çizimi bitir.
-- **Satır 277:** `return` → Oyunun geri kalanını çizme.
+### 7.1 Giriş ekranı (Satır 275–281)
+- **Satır 276:** Çizime başla.
+- **Satır 277:** `DrawRectangle(0, 0, 1280, 720, Fade(BLACK, 0.7f));` → Tüm ekranı %70 siyah boya. `Fade` = saydamlık.
+- **Satır 278:** `DrawText("BASLAMAK ICIN SPACE BAS", 350, 300, 50, WHITE);` → (350,300) noktasına 50 boyutunda beyaz yazı.
+- **Satır 279:** Çizimi bitir.
+- **Satır 280:** `return` → Oyunun geri kalanını çizme.
 
-### 7.2 Arka plan ve kule (Satır 279–282)
-- **Satır 279:** Çizime başla.
-- **Satır 281:** `DrawTexture(arkaplan, 0, 0, WHITE);` → Arka planı sol üst köşeden çiz. `WHITE` = resmi olduğu gibi (renk değiştirmeden) çiz.
-- **Satır 282:** Kuleyi (40, 264) noktasına çiz.
+### 7.2 Arka plan ve kule (Satır 282–285)
+- **Satır 282:** Çizime başla.
+- **Satır 284:** `DrawTexture(arkaplan, 0, 0, WHITE);` → Arka planı sol üst köşeden çiz. `WHITE` = resmi olduğu gibi (renk değiştirmeden) çiz.
+- **Satır 285:** Kuleyi (40, 264) noktasına çiz.
 
-### 7.3 Dönen namlu (Satır 283–290)
-- **Satır 283:** `kaynak = {0, 0, 128, 48}` → Namlu resminin hangi kısmını alacağız (tamamı: 128×48).
-- **Satır 284:** `hedef = {136, 296, 128, 48}` → Ekranda nereye çizeceğiz.
-- **Satır 285:** `merkez = {24, 24}` → Namlu hangi noktanın etrafında dönecek (dönme ekseni).
-- **Satır 286–288:** Farenin konumu ve namluya uzaklığı (ateş etmedeki ile aynı).
-- **Satır 289:** `aci = atan2f(...) * RAD2DEG;` → Açıyı bul, radyandan **dereceye** çevir (çizim fonksiyonu derece istiyor).
-- **Satır 290:** `DrawTexturePro(namlu, kaynak, hedef, merkez, aci, WHITE);` → Namluyu **döndürerek** çiz. Böylece namlu fareyi takip eder.
+### 7.3 Dönen namlu (Satır 286–293)
+- **Satır 286:** `kaynak = {0, 0, 128, 48}` → Namlu resminin hangi kısmını alacağız (tamamı: 128×48).
+- **Satır 287:** `hedef = {136, 296, 128, 48}` → Ekranda nereye çizeceğiz.
+- **Satır 288:** `merkez = {24, 24}` → Namlu hangi noktanın etrafında dönecek (dönme ekseni).
+- **Satır 289–291:** Farenin konumu ve namluya uzaklığı (ateş etmedeki ile aynı).
+- **Satır 292:** `aci = atan2f(...) * RAD2DEG;` → Açıyı bul, radyandan **dereceye** çevir (çizim fonksiyonu derece istiyor).
+- **Satır 293:** `DrawTexturePro(namlu, kaynak, hedef, merkez, aci, WHITE);` → Namluyu **döndürerek** çiz. Böylece namlu fareyi takip eder.
 
-### 7.4 Can barı (Satır 292–300)
-- **Satır 292:** `bar_dolu = kule_cani * 8;` → Bar 160 piksel; max can 20 → 20 × 8 = 160.
-- **Satır 293–294:** 160'tan büyükse 160 yap (taşmasın).
-- **Satır 295–296:** 0'dan küçükse 0 yap (eksiye düşmesin).
-- **Satır 298:** Gri arka plan kutusu (boş bar).
-- **Satır 299:** Üstüne yeşil kutu, can kadar genişlikte (dolu kısım).
-- **Satır 300:** Siyah çerçeve.
+### 7.4 Can barı (Satır 295–303)
+- **Satır 295:** `bar_dolu = kule_cani * 8;` → Bar 160 piksel; max can 20 → 20 × 8 = 160.
+- **Satır 296–297:** 160'tan büyükse 160 yap (taşmasın).
+- **Satır 298–299:** 0'dan küçükse 0 yap (eksiye düşmesin).
+- **Satır 301:** Gri arka plan kutusu (boş bar).
+- **Satır 302:** Üstüne yeşil kutu, can kadar genişlikte (dolu kısım).
+- **Satır 303:** Siyah çerçeve.
 
-### 7.5 Mermileri çiz (Satır 302–310)
+### 7.5 Mermileri çiz (Satır 305–313)
 Aktif her mermi için:
-- **Satır 304:** Dönme merkezi (20, 8) → merminin ortası.
-- **Satır 305:** Resmin tamamı (40×16).
-- **Satır 306:** Ekranda merminin konumuna çiz.
-- **Satır 307:** Merminin hızından açı bul → mermi gittiği yöne baksın.
-- **Satır 308:** Döndürerek çiz.
+- **Satır 307:** Dönme merkezi (20, 8) → merminin ortası.
+- **Satır 308:** Resmin tamamı (40×16).
+- **Satır 309:** Ekranda merminin konumuna çiz.
+- **Satır 310:** Merminin hızından açı bul → mermi gittiği yöne baksın.
+- **Satır 311:** Döndürerek çiz.
 
-### 7.6 Düşmanları çiz (Satır 311–327)
+### 7.6 Düşmanları çiz (Satır 314–330)
 Aktif her düşman için tipine bak: 0 ise zombi, 1 ise iskelet, 2 ise dev resmini çiz.
 `DrawTextureV` = konumu `Vector2` olarak alan çizim fonksiyonu.
 
-### 7.7 Ölüm efekti (Satır 328–340)
+### 7.7 Ölüm efekti (Satır 331–343)
 Aktif her efekt için süreye bak:
 - 0 – 0.1 sn → `olum1`
 - 0.1 – 0.2 sn → `olum2`
@@ -443,13 +467,13 @@ Aktif her efekt için süreye bak:
 
 Resimler arka arkaya değiştiği için **animasyon** gibi görünür.
 
-### 7.8 Yazılar ve butonlar (Satır 342–347)
-- **Satır 342:** `DrawText(TextFormat("Can: %d", kule_cani), 20, 20, 30, WHITE);`
+### 7.8 Yazılar ve butonlar (Satır 345–350)
+- **Satır 345:** `DrawText(TextFormat("Can: %d", kule_cani), 20, 20, 30, WHITE);`
   → `TextFormat` yazının içine sayı koyar. `%d` yerine `kule_cani` değeri gelir. Ekranda "Can: 10" yazar.
-- **Satır 343:** Aynısı coin için, sarı renkte.
-- **Satır 345–347:** 3 butonun resmini, dikdörtgenlerinin x,y konumuna çiz.
+- **Satır 346:** Aynısı coin için, sarı renkte.
+- **Satır 348–350:** 3 butonun resmini, dikdörtgenlerinin x,y konumuna çiz.
 
-### 7.9 Oyun sonu ekranı (Satır 349–358)
+### 7.9 Oyun sonu ekranı (Satır 352–361)
 Can 0 veya altıysa:
 - Ekranı %70 karart,
 - "OYUN BITTI" (kırmızı),
@@ -458,33 +482,33 @@ Can 0 veya altıysa:
 - Zombi, İskelet, Dev sayıları (beyaz),
 - "Yeniden baslamak icin R".
 
-**Satır 360:** `EndDrawing();` → Çizim bitti, kareyi ekrana gönder.
+**Satır 363:** `EndDrawing();` → Çizim bitti, kareyi ekrana gönder.
 
 ---
 
-## 8. main() — Program Buradan Başlar (Satır 363–401)
+## 8. main() — Program Buradan Başlar (Satır 366–404)
 
 C'de her program `main` fonksiyonundan başlar.
 
-**Satır 365:** `InitWindow(1280, 720, "Kule Savunma");` → Pencereyi aç, başlığı "Kule Savunma".
+**Satır 368:** `InitWindow(1280, 720, "Kule Savunma");` → Pencereyi aç, başlığı "Kule Savunma".
 
-**Satır 366–378:** `LoadTexture("resimler/....png")` → Her resmi dosyadan yükle ve değişkenine koy.
+**Satır 369–381:** `LoadTexture("resimler/....png")` → Her resmi dosyadan yükle ve değişkenine koy.
 (Pencere açılmadan resim yüklenemez, o yüzden önce `InitWindow`.)
 
-**Satır 379:** `SetTargetFPS(60);` → Saniyede 60 kare çalış.
+**Satır 382:** `SetTargetFPS(60);` → Saniyede 60 kare çalış.
 
-**Satır 380:** `while (!WindowShouldClose()) {`
+**Satır 383:** `while (!WindowShouldClose()) {`
 → **Oyun döngüsü.** "Pencere kapatılmadığı sürece tekrarla." (ESC'ye veya X'e basınca kapanır.)
 
-**Satır 381:** `Guncelle();` → Önce hesapla.
+**Satır 384:** `Guncelle();` → Önce hesapla.
 
-**Satır 382:** `ciz();` → Sonra çiz.
+**Satır 385:** `ciz();` → Sonra çiz.
 
-**Satır 384–396:** `UnloadTexture(...)` → Oyun kapanınca resimleri bellekten sil (temizlik).
+**Satır 387–399:** `UnloadTexture(...)` → Oyun kapanınca resimleri bellekten sil (temizlik).
 
-**Satır 398:** `CloseWindow();` → Pencereyi kapat.
+**Satır 401:** `CloseWindow();` → Pencereyi kapat.
 
-**Satır 400:** `return 0;` → Program hatasız bitti.
+**Satır 403:** `return 0;` → Program hatasız bitti.
 
 ---
 
@@ -508,6 +532,10 @@ Yeni mermi lazım olunca boş (aktif olmayan) bir yer bulup aktif yapıyoruz. Bu
 
 **S: Oyun nasıl zorlaşıyor?**
 C: Her 10 saniyede düşman doğma süresi 0.05 saniye azalıyor (en az 0.6 saniye). Düşmanlar giderek daha sık geliyor.
+
+**S: İşaretçiyi nerede, neden kullandınız?**
+C: `KulehasarAl(int *can, int miktar)` fonksiyonunda. Düşman kuleye ulaşınca `KulehasarAl(&kule_cani, 2)` ile
+kule canının adresini veriyoruz, fonksiyon `*can -= miktar` ile asıl değişkeni azaltıyor. Kopya verseydik asıl can değişmezdi.
 
 **S: Struct neden kullandınız?**
 C: Bir düşmanın konumu, hızı, tipi, canı gibi bilgilerini tek pakette tutmak için. Kod daha düzenli oluyor.
@@ -534,6 +562,8 @@ C: Diziler sabit boyutlu. 50 mermi ve 20 düşman bu oyun için yeterli, bellek 
 - **return:** Fonksiyondan çık
 - **&& / || / !:** VE / VEYA / DEĞİL
 - **++ / --:** 1 artır / 1 azalt
+- **İşaretçi (pointer):** Bir değişkenin bellekteki adresini tutar (`int *can`)
+- **& / *:** Adresini al / adresteki değere git
 - **+= / -=:** Üstüne ekle / üstünden çıkar
 - **FPS:** Saniyedeki kare sayısı
 - **Texture:** Ekran kartına yüklenmiş resim
