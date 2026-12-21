@@ -321,8 +321,9 @@ void ciz(void) {
 
     DrawTexture(arkaplan, 0, 0, WHITE);
     DrawTexture(kule, 40, 264, WHITE);
-    Rectangle kaynak = {0, 0, 128, 48};    // Namlu resminden alınacak bölge
-    Rectangle hedef = {136, 296, 128, 48}; // Namlunun ekranda çizileceği yer
+    //Namlu ıcın kaynak ve hedef belırlıyoruz cunku Drawtexturepro fonk bu degerlerı bızden ıstıyor
+    Rectangle kaynak = {0, 0, 128, 48};    // Namlu resminden alınacak bölge (kaynak = resmin png dosyasından kesılecegı yerı belırlıyor)
+    Rectangle hedef = {136, 296, 128, 48}; // Namlunun ekranda çizileceği yer (hedef = kaynakda kesılen resmin nereye konulacagını belırlıyor)
     Vector2 merkez = {24, 24};             // Namlunun etrafında döneceği merkez
     // Namlunun fareyi takip etmesi için açı hesaplanır, RAD2DEG radyanı dereceye çevirir
     Vector2 fare = GetMousePosition();
