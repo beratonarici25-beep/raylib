@@ -460,7 +460,7 @@ Sol tık + fare hız butonunun üstünde + en az 20 coin + bekleme 0.1'den büy�
 
 **Can butonu (Satır 318–323):**
 Sol tık + fare can butonunda + en az 20 coin + can 20 veya altındaysa:
-→ `kule_cani += 2` (+2 can), 20 coin öde.
+→ `kule_cani += 3` (+3 can), 20 coin öde.
 
 **Hasar butonu (Satır 324–329):**
 Sol tık + fare hasar butonunda + en az 30 coin + hasar 4'ten küçükse:

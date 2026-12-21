@@ -315,10 +315,10 @@ void Guncelle(void) {
         coin -= 20;
         atis_bekleme -= 0.15f;
     }
-    // Can butonu: 20 coin karşılığında kuleye 2 can ekler
+    // Can butonu: 20 coin karşılığında kuleye 3 can ekler
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) &&
         CheckCollisionPointRec(GetMousePosition(), buton_can) && coin >= 20 && kule_cani <= 20) {
-        kule_cani += 2;
+        kule_cani += 3;
         coin -= 20;
     }
     // Hasar butonu: 30 coin karşılığında mermi hasarını 1 artırır (en fazla 4)
