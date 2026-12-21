@@ -441,7 +441,7 @@ void ciz(void) {
         DrawRectangle(0, 0, EKRAN_GENISLIK, EKRAN_YUKSEKLIK, Fade(BLACK, 0.7f));
         DrawText(TextFormat("OYUN BITTI"), 400, 150, 60, RED);
         DrawText(TextFormat("Toplam Coin : %d", coin), 400, 250, 50, YELLOW);
-        DrawText(TextFormat("Oldurugun Yaratiklar"), 400, 300, 60, GREEN);
+        DrawText(TextFormat("Oldurdugun Yaratiklar"), 400, 300, 60, GREEN);
         DrawText(TextFormat("Zombi: %d", sayac_zombi), 400, 350, 50, WHITE);
         DrawText(TextFormat("Iskelet: %d", sayac_iskelet), 400, 400, 50, WHITE);
         DrawText(TextFormat("Dev: %d", sayac_dev), 400, 450, 50, WHITE);

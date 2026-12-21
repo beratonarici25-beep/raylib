@@ -559,7 +559,7 @@ Can 0 veya altıysa:
 - Ekranı %70 karart,
 - "OYUN BITTI" (kırmızı),
 - Toplam coin (sarı),
-- "Oldurugun Yaratiklar" (yeşil),
+- "Oldurdugun Yaratiklar" (yeşil),
 - Zombi, İskelet, Dev sayıları (beyaz),
 - Skor (sarı, Satır 448),
 - Rekor kırıldıysa "SKOR KIRILDI!" (Satır 451), kırılmadıysa "En Yuksek Skor" (Satır 453),
