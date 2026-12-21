@@ -39,6 +39,7 @@ gcc proje.c -o proje -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
 ```
 proje.c        Oyunun tüm kodu
 resimler/      Görseller (.png)
+skolar.txt     En yüksek skor (öldürülen zombi, iskelet, dev sayıları ve toplamı)
 oynanis.gif    Oynanış görseli
 ```
 

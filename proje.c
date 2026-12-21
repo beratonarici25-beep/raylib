@@ -13,6 +13,8 @@
 #define MAX_MERMI 50
 #define MAX_DUSMAN 20
 #define MAX_EFEKT 20
+// En yüksek skorun tutulduğu dosya
+#define SKOR_DOSYASI "skolar.txt"
 
 // Oyunda kullanılan resimler (texture), main içinde bir kez yüklenir
 Texture2D olum1;
@@ -53,6 +55,11 @@ int sayac_dev = 0;
 int sayac_zombi = 0;
 int sayac_iskelet = 0;
 
+// Skor = öldürülen zombi + iskelet + dev sayısı
+int skor = 0;
+int en_yuksek_skor = 0;     // Dosyadan okunan rekor
+bool skor_kirildi = false;  // Son oyunda rekor kırıldıysa true olur
+
 // Kule canı
 int kule_cani = 10;
 
@@ -91,6 +98,38 @@ Mermi mermiler[MAX_MERMI];
 // Kulenin canını azaltır. Can pointer ile alındığı için asıl değişkenin değeri değişir
 void KulehasarAl(int *can , int miktar){
     *can -= miktar;
+}
+
+// Oyun açılırken dosyadaki sayıları okur, toplamları en yüksek skoru verir
+void SkorOku(void) {
+    int zombi = 0, isk = 0, devler = 0;
+    FILE *dosya = fopen(SKOR_DOSYASI, "r");
+    if (dosya == NULL) { // Dosya henüz yoksa rekor 0 kabul edilir
+        return;
+    }
+    // Üç sayı da doğru okunduysa rekoru hesapla
+    if (fscanf(dosya, "Zombi: %d Iskelet: %d Dev: %d", &zombi, &isk, &devler) == 3) {
+        en_yuksek_skor = zombi + isk + devler;
+    }
+    fclose(dosya);
+}
+
+// Oyun bitince bir kez çağrılır: skoru hesaplar, rekor kırıldıysa dosyaya yazar
+void SkorKaydet(void) {
+    skor = sayac_zombi + sayac_iskelet + sayac_dev;
+    skor_kirildi = skor > en_yuksek_skor;
+    if (!skor_kirildi) { // Rekor kırılmadıysa dosyadaki eski rekor kalır
+        return;
+    }
+    en_yuksek_skor = skor;
+    FILE *dosya = fopen(SKOR_DOSYASI, "w"); // "w" eski rekoru silip yenisini yazar
+    if (dosya == NULL) {
+        printf("%s dosyasi yazilamadi\n", SKOR_DOSYASI);
+        return;
+    }
+    fprintf(dosya, "Zombi: %d\nIskelet: %d\nDev: %d\nSkor: %d\n", sayac_zombi, sayac_iskelet,
+            sayac_dev, skor);
+    fclose(dosya);
 }
 
 // Oyunun tüm hesapları burada yapılır: ateş etme, hareket, çarpışma, butonlar ve zorluk
@@ -305,6 +344,11 @@ void Guncelle(void) {
             dusman_bekleme -= 0.05f;
         }
     }
+    // Kule bu karede yıkıldıysa skoru kaydet. Sonraki karelerde fonksiyon yukarıdaki
+    // oyun bitti kontrolünde return ettiği için burası oyun başına bir kez çalışır
+    if (kule_cani <= 0) {
+        SkorKaydet();
+    }
 }
 
 // Ekrana çizim burada yapılır. Sonra çizilen öncekinin üstünde görünür, bu yüzden önce arka plan çizilir
@@ -401,7 +445,14 @@ void ciz(void) {
         DrawText(TextFormat("Zombi: %d", sayac_zombi), 400, 350, 50, WHITE);
         DrawText(TextFormat("Iskelet: %d", sayac_iskelet), 400, 400, 50, WHITE);
         DrawText(TextFormat("Dev: %d", sayac_dev), 400, 450, 50, WHITE);
-        DrawText("Yeniden baslamak icin R", 400, 520, 30, WHITE);
+        DrawText(TextFormat("Skor: %d", skor), 400, 500, 50, YELLOW);
+        // Rekor kırıldıysa kutlama yazısı, kırılmadıysa mevcut rekor gösterilir
+        if (skor_kirildi) {
+            DrawText("SKOR KIRILDI!", 400, 560, 50, GOLD);
+        } else {
+            DrawText(TextFormat("En Yuksek Skor: %d", en_yuksek_skor), 400, 560, 50, WHITE);
+        }
+        DrawText("Yeniden baslamak icin R", 400, 630, 30, WHITE);
     }
 
     EndDrawing();
@@ -425,6 +476,8 @@ int main() {
     olum1 = LoadTexture("resimler/olum_1.png");
     olum2 = LoadTexture("resimler/olum_2.png");
     olum3 = LoadTexture("resimler/olum_3.png");
+    // Önceki oyunlardan kalan rekoru dosyadan oku
+    SkorOku();
     // Oyun saniyede en fazla 60 kare çalışır
     SetTargetFPS(60);
     // Oyun döngüsü: pencere kapatılana kadar önce hesapla, sonra çiz

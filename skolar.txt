@@ -1,0 +1,4 @@
+Zombi: 0
+Iskelet: 0
+Dev: 0
+Skor: 0
